@@ -1,0 +1,10 @@
+{
+  "skills": [
+    {
+      "name": "pruf",
+      "path": "skills/pruf",
+      "quality": 100,
+      "tokens": 501
+    }
+  ]
+}

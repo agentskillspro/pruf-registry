@@ -1,0 +1,25 @@
+name: Check skills
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pruf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Every skill loads and scores 80+
+        run: npx -y @agentskillspro/pruf ci skills --threshold 80 --format github
+      - name: Folder names match skill names
+        run: node scripts/check-names.mjs
+      - name: No two skills compete for the same prompts
+        run: |
+          npx -y @agentskillspro/pruf doctor skills --json > doctor.json
+          node -e 'const d=require("./doctor.json"); if (d.conflicts.length) { for (const c of d.conflicts) console.log(`::error::${c.a} and ${c.b} overlap ${c.overlap}`); process.exit(1) }'
+      - name: index.json is up to date
+        run: node scripts/build-index.mjs && git diff --exit-code index.json

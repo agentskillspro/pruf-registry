@@ -1,0 +1,37 @@
+# pruf registry
+
+Free, community-maintained [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+that are checked by [pruf](https://github.com/agentskillspro/pruf) before they're merged.
+
+Every skill here:
+
+- loads in Claude Code (valid frontmatter, `name`, `description`);
+- says what it does **and when to use it**, so Claude picks it for the right prompts;
+- scores at least 80/100 on `pruf check`;
+- doesn't compete with another skill in the registry for the same prompts.
+
+## Use a skill
+
+Copy its folder into your project's `.claude/skills/` (or `~/.claude/skills/` for every project):
+
+```sh
+git clone --depth 1 https://github.com/agentskillspro/pruf-registry
+cp -r pruf-registry/skills/pruf .claude/skills/
+```
+
+`index.json` lists every skill with its description and quality score.
+
+## Add a skill
+
+1. Fork this repo and add `skills/<your-skill>/SKILL.md` (plus any files it references).
+2. Check it locally:
+   ```sh
+   npx @agentskillspro/pruf ci skills --threshold 80
+   npx @agentskillspro/pruf doctor skills
+   ```
+3. Open a pull request. CI runs the same checks and annotates any problems on the diff.
+
+The folder name must match the skill's `name`. Skills must be MIT-compatible and must not
+fetch or run remote code. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Part of [AgentSkillsPro](https://www.agentskillspro.com). MIT licensed.
