@@ -1,59 +1,91 @@
 ---
 name: pruf
-description: Check Claude Agent Skills (SKILL.md files) for problems that stop them loading or firing, explain why a skill didn't trigger for a prompt, and suggest a better description. Use when the user asks to validate, lint, debug or fix a skill, or asks why a skill didn't fire.
+description: Check, debug and fix Agent Skills (SKILL.md files) for Claude Code and Codex with the pruf CLI. Finds broken skills, skills that compete for the same prompts, and descriptions that don't match what users ask; gates skills in CI. Use when the user asks to validate, lint, review, debug or fix a skill, asks why a skill didn't fire or the wrong one did, or wants skill checks in CI.
+# Pre-approved while this skill is active: pruf's offline, read-only commands
+# and MCP tools. publish, login, trace and ci (which can upload) still ask.
+allowed-tools: Bash(pruf doctor) Bash(pruf doctor *) Bash(pruf check) Bash(pruf check *) Bash(pruf lint) Bash(pruf lint *) Bash(pruf why-not) Bash(pruf why-not *) Bash(pruf --help) Bash(pruf ci --help) Bash(npx -y @agentskillspro/pruf doctor) Bash(npx -y @agentskillspro/pruf doctor *) Bash(npx -y @agentskillspro/pruf check) Bash(npx -y @agentskillspro/pruf check *) Bash(npx -y @agentskillspro/pruf lint) Bash(npx -y @agentskillspro/pruf lint *) Bash(npx -y @agentskillspro/pruf why-not) Bash(npx -y @agentskillspro/pruf why-not *) Bash(npx -y @agentskillspro/pruf --help) Bash(npx -y @agentskillspro/pruf ci --help) mcp__pruf__skill_audit mcp__pruf__skill_diagnose
 ---
 
 # pruf
 
-pruf is a CLI that diagnoses Agent Skills. Run it with Bash. If `pruf` isn't
+pruf diagnoses Agent Skills. Run it with your shell. If `pruf` isn't
 installed, use `npx -y @agentskillspro/pruf` in its place.
 
-## Check every skill in the project
+## Ground rules
+
+- Add `--json` to any command whose output you'll parse. Results go to
+  stdout; with `--json`, an error is one object: `{"error":{"message","kind"}}`.
+- Exit codes: `0` ok, `1` problems found (a failing skill, a failed gate),
+  `2` error or bad usage. Exit 1 is a finding to act on, not a crash.
+- `doctor`, `check`, `why-not` and `ci` are offline and never prompt.
+- Show the user the command you ran and the lines that matter.
+- Run one pruf command per shell call, without `;`, `&&` or pipes: the
+  offline commands are pre-approved on their own, chained ones need approval.
+
+## Find every problem
 
 ```sh
-pruf
+pruf doctor --json
 ```
 
-This lists each skill with PASS, WARN or FAIL, its quality score and its top
-issue. It also lists skills whose descriptions overlap so much that they
-compete for the same prompts, and ends with suggested next commands. Fix the
-FAIL rows first: those skills won't load.
+It finds the skills agents load: `.claude/skills` and `.agents/skills` in the
+project (and its parents up to the repo root), plus `~/.claude/skills`,
+`~/.agents/skills` and `~/.codex/skills`. Each skill has a `status`
+(pass, warn, fail), its errors and warnings, and `conflicts` lists pairs of
+skills that compete for the same prompts.
 
-## Explain why a skill didn't fire
+## Fix lint findings
 
 ```sh
-pruf why-not .claude/skills/<skill> "<the user's prompt>" --all
+pruf check <skill-dir-or-.> --json
 ```
 
-Read the verdict line and the "Why" section. If the overlap is low, rewrite
-the skill's `description` so it names the task and says when to use it. Base
-the rewrite on the suggested description pruf prints, then run the command
-again to confirm the overlap clears 0.60. `--all` also shows other installed
-skills that match the prompt better.
+Every error and warning has a `code` and usually a `fix`: a concrete edit,
+such as `Set name: release-notes and rename the directory to release-notes`.
+Apply the fixes, then run the same command again until it exits 0. (Codex's
+sandbox may treat `.agents/` as read-only; if an edit there is refused, show
+the user the change and ask them to approve it.) Errors
+(E...) break the Agent Skills spec; warnings (W...) are quality issues. Keep
+each skill's purpose: fix the frontmatter, don't rewrite what the skill does.
 
-## Check one skill's details
+## A skill doesn't fire for a prompt
 
 ```sh
-pruf check .claude/skills/<skill>
+pruf why-not <skill-dir> "<the user's exact prompt>" --all --json
 ```
 
-| Code | Meaning | Fix |
-|------|---------|-----|
-| E005 | No frontmatter, or no `name` | Add `---` frontmatter with `name` and `description` |
-| E002 | No `description` | Add one: what the skill does, and when to use it |
-| E006 | Invalid `name` | Lowercase letters, numbers and hyphens, max 64 chars |
-| E007 | Description over 1024 chars or contains XML tags | Shorten it, remove tags |
-| W007 | Description doesn't say when to use it | Add "Use when the user asks to ..." |
-| W008 | Body over 5k tokens | Move detail into referenced files |
+Read the verdict and the reason. `missing_terms` lists the prompt's words that
+the name and description don't use: add them to the description, usually in
+its "Use when ..." clause. Do not delete what the description already covers:
+other prompts depend on those words. Then rerun the command. `--all` shows
+whether another installed skill claims the prompt instead.
 
-## Test against Claude Code itself
+This is a static check of the description. To see what Claude Code actually
+does, `pruf trace <skill-dir> "<prompt>"` runs the real agent; it uses the
+user's Claude account, so ask before running it.
+
+## Two skills compete for the same prompts
+
+Edit both descriptions so each names the task only it does, and says when to
+use it rather than the other. Keep the words users say for each: a
+description stripped of its main terms stops matching its own prompts. Then
+run `pruf doctor` again, and `pruf why-not` with a typical prompt for each
+skill to confirm both still match.
+
+## Block broken skills in CI
 
 ```sh
-pruf trace .claude/skills/<skill> "<prompt>"
+pruf ci --help
 ```
 
-This runs Claude Code with only the Skill tool enabled and reports whether
-the skill was loaded and whether Claude chose it. It needs the `claude` CLI
-installed and uses the user's Claude account, so ask before running it.
+The help ends with a copy-paste GitHub Actions job pinned to this pruf
+release. Elsewhere, run `pruf ci . --format github` (or `--json`); exit 1
+fails the build.
 
-Always show the user the command you ran and the relevant lines of output.
+## Install this skill
+
+- Claude Code: `.claude/skills/pruf/SKILL.md` (project) or `~/.claude/skills/pruf/SKILL.md`
+- Codex: `.agents/skills/pruf/SKILL.md` (project) or `~/.agents/skills/pruf/SKILL.md`
+
+pruf also runs as an MCP server: `claude mcp add pruf -- pruf mcp` or
+`codex mcp add pruf -- pruf mcp`.
