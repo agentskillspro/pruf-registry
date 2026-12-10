@@ -1,6 +1,12 @@
 {
   "skills": [
     {
+      "name": "promptel",
+      "path": "skills/promptel",
+      "quality": 100,
+      "tokens": 875
+    },
+    {
       "name": "pruf",
       "path": "skills/pruf",
       "quality": 100,
