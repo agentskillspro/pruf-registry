@@ -1,0 +1,40 @@
+name: Report a problem with a skill
+description: A skill doesn't fire, fires for the wrong prompts, or gives wrong instructions.
+title: "Problem with <skill>: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the problem is a security issue (the skill leaks data, injects instructions or runs remote code), please [report it privately](https://github.com/agentskillspro/pruf-registry/security/advisories/new) instead.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      placeholder: skills/pruf
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - It didn't fire for a prompt it should handle
+        - It fired for a prompt it shouldn't handle
+        - Its instructions are wrong or out of date
+        - It doesn't load
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: The prompt you used, what happened and what you expected. Output from `pruf why-not <skill-folder> "<prompt>"` helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model
+      placeholder: "Claude Code with Claude Sonnet, Codex CLI, ..."

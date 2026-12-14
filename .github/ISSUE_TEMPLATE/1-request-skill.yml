@@ -1,0 +1,42 @@
+name: Request a skill
+description: Suggest a skill you'd like someone to write for this registry.
+title: "Skill wanted: "
+labels: ["skill-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. A good request names a concrete task, so someone can pick it up and write the skill. Check the [open requests](https://github.com/agentskillspro/pruf-registry/issues?q=is%3Aissue+label%3Askill-request) and the `skills/` folder first.
+  - type: textarea
+    id: task
+    attributes:
+      label: What should the skill help an agent do?
+      placeholder: "Write release notes from merged PRs between two tags, grouped by type."
+    validations:
+      required: true
+  - type: textarea
+    id: prompts
+    attributes:
+      label: Example prompts that should trigger it
+      description: Two or three things a user would actually type. These become the test for the skill's description.
+      placeholder: |
+        - "write release notes for v2.3"
+        - "what changed since the last tag?"
+    validations:
+      required: true
+  - type: textarea
+    id: not
+    attributes:
+      label: Prompts that should NOT trigger it (optional)
+      description: Nearby requests that belong to a different skill.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Reference material (optional)
+      description: Official docs, conventions or examples the skill should follow.
+  - type: checkboxes
+    id: self
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to write this skill myself.
