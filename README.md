@@ -5,18 +5,20 @@ that are checked by [pruf](https://github.com/agentskillspro/pruf) before they'r
 
 Every skill here:
 
-- loads in Claude Code (valid frontmatter, `name`, `description`);
+- passes the Agent Skills spec checks (valid frontmatter, `name`, `description`), so Claude Code and Codex can load it;
 - says what it does **and when to use it**, so Claude picks it for the right prompts;
 - scores at least 80/100 on `pruf check`;
 - doesn't compete with another skill in the registry for the same prompts.
 
 ## Use a skill
 
-Copy its folder into your project's `.claude/skills/` (or `~/.claude/skills/` for every project):
+Copy its folder into your project's `.claude/skills/` for Claude Code or
+`.agents/skills/` for Codex (or `~/.claude/skills/` / `~/.agents/skills/` for every project):
 
 ```sh
 git clone --depth 1 https://github.com/agentskillspro/pruf-registry
-cp -r pruf-registry/skills/pruf .claude/skills/
+cp -r pruf-registry/skills/pruf .claude/skills/    # Claude Code
+cp -r pruf-registry/skills/pruf .agents/skills/    # Codex
 ```
 
 `index.json` lists every skill with its description and quality score.
