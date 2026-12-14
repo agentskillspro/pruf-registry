@@ -24,10 +24,11 @@ cp -r pruf-registry/skills/pruf .claude/skills/
 ## Add a skill
 
 1. Fork this repo and add `skills/<your-skill>/SKILL.md` (plus any files it references).
-2. Check it locally:
+2. Check it locally with pruf (`brew install agentskillspro/tap/pruf`, or build it with
+   `cargo install --locked --git https://github.com/agentskillspro/pruf pruf`; it isn't on npm yet):
    ```sh
-   npx @agentskillspro/pruf ci skills --threshold 80
-   npx @agentskillspro/pruf doctor skills
+   pruf ci skills --threshold 80
+   pruf doctor skills
    ```
 3. Open a pull request. CI runs the same checks and annotates any problems on the diff.
 
