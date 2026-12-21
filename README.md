@@ -1,5 +1,7 @@
 # pruf registry
 
+[![License](https://img.shields.io/github/license/agentskillspro/pruf-registry)](LICENSE)
+
 Free, community-maintained [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
 that are checked by [pruf](https://github.com/agentskillspro/pruf) before they're merged.
 
