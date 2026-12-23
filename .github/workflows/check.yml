@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # agentskillspro/pruf main, 2026-12-21. Bump deliberately.
+  PRUF_REV: ea7a1fd71a65f2224ea0acf24021f3ed704f734e
+
 jobs:
   pruf:
     runs-on: ubuntu-latest
@@ -18,13 +22,26 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+      # pruf is not on npm yet, so build it from a pinned commit of its source
+      # rather than running an unpublished package name through npx.
+      - name: Cache pruf
+        id: pruf-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.pruf
+          key: pruf-${{ runner.os }}-${{ env.PRUF_REV }}
+      - name: Build pruf from source
+        if: steps.pruf-cache.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/agentskillspro/pruf --rev "$PRUF_REV" --root ~/.pruf pruf
+      - name: Put pruf on PATH
+        run: echo "$HOME/.pruf/bin" >> "$GITHUB_PATH"
       - name: Every skill loads and scores 80+
-        run: npx -y @agentskillspro/pruf ci skills --threshold 80 --format github
+        run: pruf ci skills --threshold 80 --format github
       - name: Folder names match skill names
         run: node scripts/check-names.mjs
       - name: No two skills compete for the same prompts
         run: |
-          npx -y @agentskillspro/pruf doctor skills --json > doctor.json
+          pruf doctor skills --json > doctor.json
           node -e 'const d=require("./doctor.json"); if (d.conflicts.length) { for (const c of d.conflicts) console.log(`::error::${c.a} and ${c.b} overlap ${c.overlap}`); process.exit(1) }'
       - name: index.json is up to date
-        run: node scripts/build-index.mjs && git diff --exit-code index.json
+        run: PRUF=pruf node scripts/build-index.mjs && git diff --exit-code index.json

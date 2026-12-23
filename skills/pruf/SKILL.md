@@ -3,13 +3,15 @@ name: pruf
 description: Check, debug and fix Agent Skills (SKILL.md files) for Claude Code and Codex with the pruf CLI. Finds broken skills, skills that compete for the same prompts, and descriptions that don't match what users ask; gates skills in CI. Use when the user asks to validate, lint, review, debug or fix a skill, asks why a skill didn't fire or the wrong one did, or wants skill checks in CI.
 # Pre-approved while this skill is active: pruf's offline, read-only commands
 # and MCP tools. publish, login, trace and ci (which can upload) still ask.
-allowed-tools: Bash(pruf doctor) Bash(pruf doctor *) Bash(pruf check) Bash(pruf check *) Bash(pruf lint) Bash(pruf lint *) Bash(pruf why-not) Bash(pruf why-not *) Bash(pruf --help) Bash(pruf ci --help) Bash(npx -y @agentskillspro/pruf doctor) Bash(npx -y @agentskillspro/pruf doctor *) Bash(npx -y @agentskillspro/pruf check) Bash(npx -y @agentskillspro/pruf check *) Bash(npx -y @agentskillspro/pruf lint) Bash(npx -y @agentskillspro/pruf lint *) Bash(npx -y @agentskillspro/pruf why-not) Bash(npx -y @agentskillspro/pruf why-not *) Bash(npx -y @agentskillspro/pruf --help) Bash(npx -y @agentskillspro/pruf ci --help) mcp__pruf__skill_audit mcp__pruf__skill_diagnose
+allowed-tools: Bash(pruf doctor) Bash(pruf doctor *) Bash(pruf check) Bash(pruf check *) Bash(pruf lint) Bash(pruf lint *) Bash(pruf why-not) Bash(pruf why-not *) Bash(pruf --help) Bash(pruf ci --help) mcp__pruf__skill_audit mcp__pruf__skill_diagnose
 ---
 
 # pruf
 
 pruf diagnoses Agent Skills. Run it with your shell. If `pruf` isn't
-installed, use `npx -y @agentskillspro/pruf` in its place.
+installed, ask the user to install it (`brew install agentskillspro/tap/pruf`
+or `cargo install --locked --git https://github.com/agentskillspro/pruf pruf`).
+pruf is not on npm yet, so don't run it through `npx`.
 
 ## Ground rules
 

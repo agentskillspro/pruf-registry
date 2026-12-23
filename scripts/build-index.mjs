@@ -2,8 +2,10 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, writeFileSync } from 'node:fs';
 
-const pruf = process.env.PRUF ?? 'npx';
-const args = process.env.PRUF ? ['check', 'skills', '--format', 'json'] : ['-y', '@agentskillspro/pruf', 'check', 'skills', '--format', 'json'];
+// pruf is not published to npm yet, so use an installed binary (PRUF=/path/to/pruf
+// to override) instead of fetching a package by name.
+const pruf = process.env.PRUF ?? 'pruf';
+const args = ['check', 'skills', '--format', 'json'];
 let raw;
 try {
   raw = execFileSync(pruf, args, { encoding: 'utf8' });
