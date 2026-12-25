@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+      - name: Test registry scripts
+        run: node --test tests/*.test.mjs
       - name: Every skill loads and scores 80+
         run: npx -y @agentskillspro/pruf ci skills --threshold 80 --format github
       - name: Folder names match skill names
