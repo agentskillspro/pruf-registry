@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Tests for scripts/check-names.mjs and scripts/build-index.mjs, run in CI (#12).
 - Two skills: `pruf` (check, diagnose and fix Agent Skills with pruf) and
   `promptel` (typed prompt files you can compile into skills).
 - CI that runs pruf on every skill: it must load, score 80 or more, have a
