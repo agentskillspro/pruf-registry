@@ -16,4 +16,7 @@ All notable changes to this project are documented here. The format follows
 - Install paths for Claude Code and Codex, a guide to adding a skill, issue
   forms and a pull request template.
 
+### Fixed
+- scripts/check-names.mjs and scripts/build-index.mjs work from any directory (#13).
+
 [Unreleased]: https://github.com/agentskillspro/pruf-registry/commits/main
