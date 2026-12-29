@@ -15,16 +15,23 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      # pruf isn't on npm yet, so build it from a pinned commit of
+      # agentskillspro/pruf with the runner's preinstalled cargo.
+      - name: Install pruf
+        run: |
+          cargo install --locked --git https://github.com/agentskillspro/pruf \
+            --rev 18a6316ecb1cdc8fb91cb275a28464e0c9deecc2 pruf --root "$RUNNER_TEMP/pruf"
+          echo "$RUNNER_TEMP/pruf/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Every skill loads and scores 80+
-        run: npx -y @agentskillspro/pruf ci skills --threshold 80 --format github
+        run: pruf ci skills --threshold 80 --format github
       - name: Folder names match skill names
         run: node scripts/check-names.mjs
       - name: No two skills compete for the same prompts
         run: |
-          npx -y @agentskillspro/pruf doctor skills --json > doctor.json
+          pruf doctor skills --json > doctor.json
           node -e 'const d=require("./doctor.json"); if (d.conflicts.length) { for (const c of d.conflicts) console.log(`::error::${c.a} and ${c.b} overlap ${c.overlap}`); process.exit(1) }'
       - name: index.json is up to date
-        run: node scripts/build-index.mjs && git diff --exit-code index.json
+        run: PRUF=pruf node scripts/build-index.mjs && git diff --exit-code index.json
